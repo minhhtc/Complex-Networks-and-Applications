@@ -13,9 +13,6 @@ scripts/                   Executable pipeline and graph-visualization scripts
 output/tables/             Generated metric tables
 output/figures/            Generated figures used by the report
 report/                    LaTeX source, chapters, bibliography, and build output
-AgentRequirement/          Agent specifications
-CourseRequirement/         Course requirements
-StudyMaterial/             Course study references
 ```
 
 ## Setup
