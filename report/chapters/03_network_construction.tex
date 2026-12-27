@@ -1,0 +1,71 @@
+\section{Network Model Construction}
+
+\subsection{Vertices, directed edges, and weights}
+Let \(V\) be the set of distinct source and destination IP addresses appearing
+in the cleaned records. A directed edge \((u,v)\) represents one or more
+observed flows from source address \(u\) to destination address \(v\). Let
+\(f_{uv}\) be the number of records aggregated for that ordered pair. The
+pipeline retains the edge if and only if
+\[
+  f_{uv} \geq w_{\min}, \qquad w_{\min}=2.
+\]
+The graph is therefore \(G=(V,E,W)\), with \(E\) the retained directed pairs
+and \(W\) the edge attributes. The primary edge weight is
+\(w_{uv}=f_{uv}\), i.e. a count of flow records, not a byte count. Summed bytes
+and packets, and the modal protocol, are retained as additional attributes.
+This distinction matters: weighted PageRank uses the flow-count weight, while
+shortest-path and betweenness calculations in the current pipeline treat
+edges as unweighted.
+
+For the binary adjacency matrix \(A\), \(a_{ij}=1\) if the retained graph has
+edge \(i\rightarrow j\), and zero otherwise. The weighted adjacency matrix is
+\(W=(w_{ij})\), where \(w_{ij}=f_{ij}\) on retained edges and zero otherwise.
+Self-loops have already been excluded.
+
+\subsection{Implementation}
+The following excerpt summarizes the implemented loading and graph-building
+logic. The full executable pipeline is in
+\texttt{scripts/run\_unsw\_pipeline.py}; the reusable package modules are in
+\texttt{src/unsw\_network\_analysis/}.
+
+\begin{lstlisting}[caption={Header-less loading, ordered-pair aggregation, and thresholded graph construction.},label={lst:construction}]
+feature_names = parse_feature_names(features_path)
+for chunk in pd.read_csv(
+        data_path, header=None, names=feature_names,
+        low_memory=False, chunksize=250_000):
+    cleaned = clean_chunk(chunk)
+    # Aggregate each source -> destination pair.
+    grouped = cleaned.groupby(["srcip", "dstip"]).agg(
+        flow_count=("srcip", "size"),
+        sbytes=("sbytes", "sum"),
+        dbytes=("dbytes", "sum"),
+        spkts=("spkts", "sum"),
+        dpkts=("dpkts", "sum"),
+    )
+
+graph = nx.DiGraph()
+for row in aggregated.itertuples():
+    if row.flow_count >= min_weight:
+        graph.add_edge(
+            row.srcip, row.dstip,
+            weight=int(row.flow_count),
+            total_bytes=int(row.total_bytes),
+            total_packets=int(row.total_packets),
+            proto=row.proto,
+        )
+\end{lstlisting}
+
+\subsection{Resulting graph}
+With \(w_{\min}=2\), the graph contains 42 IP nodes and 261 directed edges.
+The threshold removes one-record connections, retaining repeated
+source-destination pairs as a simple directed graph. Since edge weights count
+flows, the threshold has a direct and interpretable meaning: at least two
+records for a pair. It does not guarantee that the graph is connected.
+Indeed, the resulting topology has a largest weakly connected component of
+only 22 of the 42 nodes.
+
+The chosen value is a reproducible baseline rather than a universally optimal
+cutoff. Raising it would remove additional edges and may fragment the graph;
+lowering it to one would retain all observed pairs, including one-off
+connections. A robustness analysis over several thresholds would be needed
+before treating any particular hub or community as threshold-independent.

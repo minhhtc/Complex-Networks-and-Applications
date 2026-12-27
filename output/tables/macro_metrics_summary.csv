@@ -1,0 +1,15 @@
+metric,value
+node_count,42.0
+edge_count,261.0
+network_density,0.15156794425087108
+average_degree,6.214285714285714
+average_clustering_undirected,0.0
+gwcc_node_count,22.0
+average_shortest_path_gwcc,2.58008658008658
+diameter_gwcc,7.0
+modularity,0.4001227979647679
+community_count,3.0
+assortativity,0.347898928127282
+power_law_gamma,0.08374819815437037
+power_law_intercept,-2.87807400293663
+power_law_r_squared,0.006761501868115749

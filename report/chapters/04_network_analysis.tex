@@ -1,0 +1,352 @@
+\section{Structural Network Analysis and Results}
+
+All numerical values in this section are from the generated pipeline outputs
+for \(w_{\min}=2\). The centrality table is ordered by weighted PageRank (with
+betweenness as a tie-breaker), matching the pipeline's top-node export.
+
+\subsection{Micro-level: node centralities}
+For node \(i\), in-degree \(k_i^{\mathrm{in}}\) is the number of distinct
+predecessors, out-degree \(k_i^{\mathrm{out}}\) is the number of distinct
+successors, and total degree is their sum. Weighted in- and out-degree
+(strength) sum the flow-count edge weights instead of counting distinct
+neighbors. The pipeline reports normalized in/out-degree centralities with
+denominator \(|V|-1\). Betweenness is normalized and calculated on unweighted
+directed paths; PageRank uses flow-count weights and damping factor 0.85.
+NetworkX directed closeness is based on distances to a node from nodes that can
+reach it, so it should not be read as an undirected proximity score
+\cite{networkx2008}.
+\[
+  k_i=k_i^{\mathrm{in}}+k_i^{\mathrm{out}}, \qquad
+  s_i^{\mathrm{in}}=\sum_j w_{ji}, \quad
+  s_i^{\mathrm{out}}=\sum_j w_{ij}, \qquad
+  C_{D,i}^{\mathrm{in/out}}=
+  \frac{k_i^{\mathrm{in/out}}}{|V|-1}.
+\]
+Betweenness is
+\(C_B(v)=\sum_{s\ne v\ne t}\sigma_{st}(v)/\sigma_{st}\), where
+\(\sigma_{st}\) is the number of shortest directed paths from \(s\) to \(t\).
+The reported closeness follows NetworkX's directed implementation, which
+reverses the reachability perspective relative to a simple outward-distance
+formula.
+\[
+  C_C(v)=\frac{r_v}{\sum_{u\leadsto v} d(u,v)}
+  \cdot\frac{r_v}{|V|-1},
+\]
+where \(r_v\) is the number of other vertices that can reach \(v\) in the
+directed graph.
+\[
+  \mathrm{PR}(i)=\frac{1-\alpha}{|V|}
+  +\alpha\sum_{j\to i}
+  \frac{w_{ji}}{\sum_{\ell:j\to\ell}w_{j\ell}}\,
+  \mathrm{PR}(j),\qquad \alpha=0.85.
+\]
+
+\paragraph{Calculation: In/Out Degree and Degree Centrality for
+\texttt{175.45.176.1}.}
+The graph has \(|V|=42\). This IP has five distinct incoming neighbors and
+twelve distinct outgoing neighbors. Their flow-count weights sum to
+\(15+2+2+5{,}943+2=5{,}964\) inbound records and
+\(227+774+3{,}592+716+403+411+236+549+7{,}200+209+6+2=14{,}325\)
+outbound records. Substitution gives
+\[
+  k^{\mathrm{in}}=5,\quad k^{\mathrm{out}}=12,\quad
+  C_D^{\mathrm{in}}=\frac{5}{42-1}=0.12195,\quad
+  C_D^{\mathrm{out}}=\frac{12}{42-1}=0.29268.
+\]
+
+\paragraph{Calculation: Betweenness.}
+The normalized directed betweenness returned by NetworkX has raw path
+dependency sum \(60.79167\); with directed normalization
+\((|V|-1)(|V|-2)=41\cdot40=1{,}640\),
+\(C_B=60.79167/1{,}640=0.03707\).
+\paragraph{Calculation: Closeness.}
+Eleven other nodes can reach this IP in the original graph and their
+distances sum to 21, so the NetworkX reachability-corrected value is
+\[
+  C_C=\frac{11}{21}\cdot\frac{11}{41}=0.14053.
+\]
+\paragraph{Calculation: Weighted PageRank.}
+The weighted PageRank update uses inbound edge weights \(15,2,2,5{,}943,2\),
+the corresponding predecessor PageRanks and out-strengths, and the
+uniform dangling-node term:
+\[
+\begin{aligned}
+  \mathrm{PR}(v)\approx{}&\frac{0.15}{42}
+  +0.85\left[
+  \frac{15}{15}(0.010553)+
+  \frac{2}{2}(0.024032)+
+  \frac{2}{7}(0.009482)+
+  \frac{5943}{6009}(0.040594)+
+  \frac{2}{2}(0.008706)+
+  \frac{0.077214}{42}\right]\\
+  \approx{}&0.0784
+  \quad(\text{pipeline result }0.078354).
+\end{aligned}
+\]
+The small difference is due to the PageRank iteration stopping at its
+configured tolerance.
+
+\begin{table}[H]
+\centering
+\caption{Top ten IP nodes ranked by weighted PageRank. Betweenness, closeness,
+and PageRank are normalized scores.}
+\label{tab:top-nodes}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+IP address & \(k_{\mathrm{in}}\) & \(k_{\mathrm{out}}\) &
+\(s_{\mathrm{in}}\) & \(s_{\mathrm{out}}\) &
+\(C_D^{\mathrm{in}}\) & \(C_D^{\mathrm{out}}\) &
+\(C_B\) & \(C_C\) & PageRank \\
+\midrule
+\texttt{175.45.176.1} & 5 & 12 & 5,964 & 14,325 & 0.12195 & 0.29268 & 0.03707 & 0.14053 & 0.07835 \\
+\texttt{149.171.126.18} & 4 & 2 & 8,213 & 6,009 & 0.09756 & 0.04878 & 0.00764 & 0.15533 & 0.04059 \\
+\texttt{59.166.0.1} & 10 & 10 & 273 & 66,587 & 0.24390 & 0.24390 & 0.00549 & 0.31446 & 0.04022 \\
+\texttt{59.166.0.2} & 10 & 10 & 253 & 67,209 & 0.24390 & 0.24390 & 0.00549 & 0.31446 & 0.03776 \\
+\texttt{59.166.0.0} & 10 & 10 & 241 & 67,128 & 0.24390 & 0.24390 & 0.00549 & 0.31446 & 0.03643 \\
+\texttt{59.166.0.9} & 10 & 10 & 233 & 64,187 & 0.24390 & 0.24390 & 0.00549 & 0.31446 & 0.03507 \\
+\texttt{149.171.126.4} & 10 & 10 & 67,331 & 225 & 0.24390 & 0.24390 & 0.00549 & 0.31446 & 0.03489 \\
+\texttt{149.171.126.0} & 10 & 10 & 66,925 & 192 & 0.24390 & 0.24390 & 0.00549 & 0.31446 & 0.03475 \\
+\texttt{149.171.126.1} & 10 & 10 & 66,973 & 251 & 0.24390 & 0.24390 & 0.00549 & 0.31446 & 0.03475 \\
+\texttt{149.171.126.3} & 10 & 10 & 66,697 & 231 & 0.24390 & 0.24390 & 0.00549 & 0.31446 & 0.03461 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\texttt{175.45.176.1} is the highest PageRank and betweenness node in this
+export, making it a candidate bridge in the observed directed flow structure.
+Several \texttt{59.166.0.*} and \texttt{149.171.126.*} addresses have ten
+incoming and ten outgoing neighbors; however, their weighted strengths are
+highly asymmetric. For example, \texttt{59.166.0.1} has far more outgoing
+than incoming flow records, while \texttt{149.171.126.4} shows the reverse.
+These differences are visible only when strength is considered alongside
+degree. They are useful for prioritizing further investigation but are not
+evidence by themselves of scanning, attack activity, or server identity.
+
+\subsection{Meso-level: neighborhood structure and assortativity}
+Local clustering is calculated on the undirected projection of the graph.
+It measures how many links exist among a node's neighbors relative to the
+number possible. The nearest-neighbor degree in the exported table is the
+average out-degree of a node's outgoing neighbors, following NetworkX's
+default directed source/out-to-target/out calculation. The projection has no
+triangles in this sample, so every
+node's local clustering coefficient is zero. Representative values are shown
+in Table~\ref{tab:neighborhood}.
+\[
+  C_i=\frac{2e_i}{k_i(k_i-1)},\qquad
+  k_{\mathrm{nn},i}=
+  \frac{1}{k_i^{\mathrm{out}}}
+  \sum_{j\in N_{\mathrm{out}}(i)} k_j^{\mathrm{out}},
+\]
+where \(e_i\) counts undirected links among the neighbors in the projection.
+
+\paragraph{Calculation: Clustering Coefficient.}
+The selected node has 12 distinct neighbors in the undirected projection and
+there are no links among those neighbors (\(e_i=0\)). Therefore
+\[
+  C_i=\frac{2(0)}{12(12-1)}=0.
+\]
+\paragraph{Calculation: Nearest-Neighbor Degree.}
+Its twelve outgoing neighbors have out-degrees summing to 9, so
+\[
+  k_{\mathrm{nn},i}=\frac{0+1+1+0+0+3+1+0+2+1+0+0}{12}
+  =\frac{9}{12}=0.75.
+\]
+
+\begin{table}[H]
+\centering
+\caption{Representative neighborhood metrics for the highest-ranked nodes.}
+\label{tab:neighborhood}
+\begin{tabular}{lrr}
+\toprule
+IP address & \(C_i\) & \(k_{\mathrm{nn},i}\) \\
+\midrule
+\texttt{175.45.176.1} & 0 & 0.75 \\
+\texttt{149.171.126.18} & 0 & 11.00 \\
+\texttt{59.166.0.1} & 0 & 10.00 \\
+\texttt{59.166.0.2} & 0 & 10.00 \\
+\texttt{59.166.0.0} & 0 & 10.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The directed degree assortativity coefficient is \(r=0.348\), indicating
+positive degree correlation under the pipeline's directed-graph
+degree-assortativity calculation. This is a modest correlation, not a
+standalone demonstration that hubs preferentially connect to hubs. The
+neighbor-degree values are direction-sensitive and use a different local
+summary; neither measure should be interpreted as a validated description of
+subnet organization.
+\[
+  r=\frac{\operatorname{cov}(x,y)}{\sigma_x\sigma_y},
+\]
+where \(x\) is source out-degree and \(y\) is destination in-degree for each
+directed edge.
+\paragraph{Calculation: Assortativity.}
+For this directed graph, the correlation pairs are source out-degree
+\(x\) and destination in-degree \(y\) over the 261 edges. The numerical
+substitution is
+\[
+  r=\frac{\operatorname{cov}(x,y)}{\sigma_x\sigma_y}
+  =\frac{1.90435}{(1.97286)(2.77457)}
+  =0.34790.
+\]
+
+\subsection{Macro-level: global metrics, distribution, and communities}
+For a directed loop-free graph, density is
+\(\rho=|E|/(|V|(|V|-1))\). Average degree is
+\(\langle k\rangle=|E|/|V|\) per direction, while total degree averages
+\(2|E|/|V|\). The reported mean degree \(|E|/|V|\) equals both mean in-degree
+and mean out-degree; the mean total degree is twice that value. Path length and diameter are calculated on the
+largest weakly connected component after treating its edges as undirected.
+Thus these distances summarize the connected backbone, not all node pairs in
+the full directed graph.
+\[
+  \langle C\rangle=\frac{1}{|V|}\sum_i C_i,\qquad
+  L=\frac{1}{n_c(n_c-1)}\sum_{i\ne j}d(i,j),\qquad
+  D=\max_{i,j}d(i,j),
+\]
+where \(n_c\) is the number of vertices in the analyzed weakly connected
+component.
+\[
+  Q=\frac{1}{2m}\sum_{ij}
+  \left[w_{ij}-\frac{s_i s_j}{2m}\right]\delta(c_i,c_j),
+\]
+where \(s_i\) is weighted degree and \(m\) is total edge weight in the
+undirected representation. Louvain modularity is evaluated on that
+projection; the assortativity coefficient \(r\) is the Pearson correlation
+of endpoint degrees across edges.
+
+\paragraph{Calculation: Density and Average Degree.}
+Using \(|V|=42\) and \(|E|=261\), the directed density and average degrees are
+\[
+  \rho=\frac{261}{42(42-1)}=0.151568,\qquad
+  \langle k\rangle_{\mathrm{in}}=
+  \langle k\rangle_{\mathrm{out}}=\frac{261}{42}=6.21429,\qquad
+  \langle k_{\mathrm{total}}\rangle=\frac{2(261)}{42}=12.42857.
+\]
+\paragraph{Calculation: Clustering and Distances.}
+All 42 local clustering values are zero, hence
+\(\langle C\rangle=(0+\cdots+0)/42=0\). In the largest weakly connected
+component, the sum of the 231 unordered pairwise distances is 596, giving
+\[
+  L=\frac{596}{\binom{22}{2}}=\frac{596}{231}=2.58009.
+\]
+The maximum observed component distance is \(7\), attained, for example,
+between \texttt{32.50.32.66} and \texttt{10.40.198.10}; thus \(D=7\).
+
+\paragraph{Calculation: Modularity.}
+For the weighted Louvain community containing
+\texttt{175.45.176.1}, the internal edge weight is \(l_c=20{,}551\), the
+sum of its weighted degrees is \(K_c=41{,}108\), and the projected graph's
+total edge weight is \(m=93{,}066\). Its contribution to modularity is
+\[
+  Q_c=\frac{l_c}{m}-\left(\frac{K_c}{2m}\right)^2
+  =\frac{20{,}551}{93{,}066}
+   -\left(\frac{41{,}108}{186{,}132}\right)^2
+  =0.17205.
+\]
+Adding the three community contributions gives
+\(Q=0.03633+0.19175+0.17205=0.40012\).
+\paragraph{Calculation: Degree Distribution Fit.}
+The degree-distribution regression uses \(\ln P(k)=a-\gamma\ln k\); for
+example, at \(k=20\) the observed \(P(20)=20/42\), while the fitted line is
+\[
+  \widehat{\ln P(20)}
+  =-2.87807-0.08375\ln(20)\approx-3.12896,
+  \qquad R^2=0.00676.
+\]
+The very poor fit is why the exponent is reported only as a descriptive
+estimate, not as evidence of a power law.
+
+\begin{table}[H]
+\centering
+\caption{Macro-level properties of the thresholded graph.}
+\label{tab:macro}
+\begin{tabular}{lr}
+\toprule
+Metric & Value \\
+\midrule
+Number of nodes \(|V|\) & 42 \\
+Number of directed edges \(|E|\) & 261 \\
+Directed density \(\rho\) & 0.151568 \\
+Mean in-degree and mean out-degree \(|E|/|V|\) & 6.2143 \\
+Mean total degree \(2|E|/|V|\) & 12.4286 \\
+Average clustering, undirected projection & 0.0000 \\
+Largest weakly connected component & 22 nodes \\
+Average shortest-path length, weak component & 2.5801 \\
+Diameter, weak component & 7 \\
+Weighted Louvain modularity \(Q\) & 0.4001 \\
+Number of weighted Louvain communities & 3 \\
+Degree assortativity & 0.3479 \\
+Log-log OLS exponent estimate \(\gamma\) & 0.0837 \\
+Log-log OLS intercept \(a\) & -2.8781 \\
+Log-log OLS \(R^2\) & 0.0068 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Degree distribution and small-world interpretation.}
+Figure~\ref{fig:degree} plots the empirical in-, out-, and total-degree
+distributions on log-log axes. The reported exponent and \(R^2\) come from a
+simple linear regression of \(\log P(k)\) on \(\log k\) for the total-degree
+distribution's observed positive degrees. Because \(R^2\) is approximately
+0.007, this fit is extremely poor and does not establish scale-free behavior.
+The fitted descriptive relation is \(P(k)\approx c k^{-\gamma}\), where
+\(\gamma=0.0837\); the regression is not a maximum-likelihood tail fit.
+Formal power-law testing would require a suitable tail cutoff, likelihood
+estimation, and comparison with alternative distributions
+\cite{clauset2009powerlaw}. The small-world claim is also not supported by
+these outputs: clustering is zero, and no matched random-graph baseline was
+computed for comparison with the component path length \cite{watts1998}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{../output/figures/degree_distribution_loglog.pdf}
+\caption{Empirical degree distributions from the thresholded graph.}
+\label{fig:degree}
+\end{figure}
+
+\paragraph{Communities.}
+Weighted Louvain detection on the undirected projection gives \(Q=0.4001\)
+and three communities \cite{blondel2008}. Reciprocal directed edge weights are
+not explicitly summed before the current NetworkX undirected projection, so
+the modularity reflects the projected edge attributes rather than total
+bidirectional flow volume. This indicates more within-community edge weight
+than expected under the modularity null model, but the score is not a direct
+measure of attack separation. The per-node
+\texttt{community\_clusters.csv} output is generated by a second Louvain run
+on an unweighted projection; its IDs are arbitrary and should not be assumed
+to reproduce the weighted partition exactly. The unweighted label counts in
+this output are 6, 20, and 16 nodes.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../output/figures/network_structure_map.pdf}
+\caption{Full directed IP network. Node color denotes Louvain community,
+node size is proportional to weighted PageRank, and edge arrows indicate
+traffic direction.}
+\label{fig:network-structure}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{../output/figures/hubs_in_out_degree.pdf}
+\caption{IP nodes with the largest incoming and outgoing degree.}
+\label{fig:hubs}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{../output/figures/centrality_correlation_heatmap.pdf}
+\caption{Pearson correlation among selected node centrality measures.}
+\label{fig:correlation}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{../output/figures/subgraph_topology.pdf}
+\caption{Spring-layout view of high-PageRank core IPs and their neighboring
+connections. Layout and selected nodes are reproducible with seed 42.}
+\label{fig:subgraph}
+\end{figure}

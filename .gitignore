@@ -1,0 +1,6 @@
+/build/
+/report/build/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.vscode/

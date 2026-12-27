@@ -1,0 +1,49 @@
+\section{Introduction}
+
+Network traffic is naturally represented as interactions among endpoints.
+Complex-network methods provide a way to summarize those interactions at
+multiple scales: individual IP addresses, their neighborhoods, and the global
+structure. This report applies that framework to the UNSW-NB15 intrusion
+detection dataset, originally assembled to support research in network
+intrusion detection \cite{moustafa2015unsw}.
+
+The research objective is to construct a reproducible directed graph from the
+available flow records, quantify its micro-, meso-, and macro-level structure,
+and discuss what those measures can and cannot say about traffic behavior.
+The graph is derived from the first data partition, \texttt{UNSW-NB15\_1.csv},
+and the separately supplied 49-column feature dictionary. The resulting graph
+is a model of observed flows in this file, not a complete topology of the
+underlying network.
+
+\subsection{Questions and scope}
+The analysis addresses three questions:
+\begin{enumerate}
+  \item Which IP addresses have the largest number or volume of incoming and
+        outgoing connections, and which nodes rank highly by betweenness or
+        PageRank?
+  \item Do local neighborhoods contain triangles, and do endpoint degrees
+        exhibit degree-degree correlation?
+  \item How connected and modular is the thresholded graph, and is the
+        observed degree distribution consistent with a power law?
+\end{enumerate}
+
+The results are descriptive. An IP with high out-degree may be a scanner, a
+busy client, or another kind of endpoint; an IP with high in-degree may be a
+server, a service address, or simply a destination represented often in this
+sample. Neither role nor malicious intent can be inferred from topology alone.
+Likewise, community IDs are algorithmic labels, not verified subnet, VLAN, or
+attack labels.
+
+\subsection{Three analysis levels}
+At the \textbf{micro level}, directed degree, flow-count strength,
+betweenness, closeness, and weighted PageRank are used to rank vertices. At the
+\textbf{meso level}, local clustering and nearest-neighbor degree describe
+neighborhoods, while assortativity summarizes degree correlation along
+edges. At the \textbf{macro level}, density, component-level path statistics,
+clustering, modularity, and an exploratory degree-distribution fit describe
+the graph as a whole.
+
+The report follows the dataset, graph-construction, and metric definitions in
+the project requirements. It includes the exact results produced by the
+pipeline for \texttt{min\_weight=2}, along with implementation details and
+limitations needed to interpret those results responsibly.
