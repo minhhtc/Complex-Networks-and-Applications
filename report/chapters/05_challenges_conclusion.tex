@@ -1,0 +1,64 @@
+\section{Implementation and Practical Challenges}
+
+\subsection{Data quality and interpretation}
+The feature dictionary is essential because the traffic CSV has no header.
+Using positional names from the wrong schema would silently misassign source,
+destination, or counter columns. The implementation validates that it obtains
+49 feature names and processes the large input in chunks. Remaining data
+limitations include missing counters (coerced to zero), incomplete or
+transient flow observations, and IP addresses whose identity may be affected
+by address translation or spoofing. The analysis does not use attack labels,
+and therefore cannot assess whether a particular cluster or central node is
+malicious.
+
+\subsection{Threshold selection}
+The threshold \(w_{\min}=2\) removes one-record edges and provides a simple
+noise filter, but it is a modeling choice. A higher threshold can suppress
+sporadic traffic while also deleting legitimate low-frequency communication,
+reducing connectivity, or making a bridge disappear. A lower threshold
+preserves more observations but can create a visually dense graph and make
+weak associations appear structurally important. Here, the largest weakly
+connected component contains only 22 of 42 nodes, so the thresholded network
+is not connected. The data do not support choosing a threshold solely to
+force connectivity; threshold sensitivity should instead be reported.
+
+\subsection{Computational and methodological limits}
+The observed graph is small enough for exact NetworkX betweenness and
+closeness calculations, but those algorithms can become expensive on the
+complete dataset or much larger network captures. Chunked CSV ingestion does
+not remove the memory cost of retaining all intermediate per-chunk
+aggregations and the final graph; a large-scale deployment could use an
+external aggregation store or streaming graph construction.
+
+Metric semantics also matter. Flow-count weights make the PageRank edge
+strength meaningful as observed frequency, but they are not distances. The
+current betweenness and closeness are unweighted; path metrics were computed
+on an undirected weak component; local clustering uses an undirected
+projection. Furthermore, the degree distribution fit is exploratory rather
+than a statistically validated power-law test, and no random-network
+reference was generated for a small-world comparison. These choices should
+be kept explicit when interpreting or comparing the numerical results.
+
+\section{Conclusion and Future Work}
+This project converts 700,000 records from one UNSW-NB15 partition into a
+directed IP communication graph using aggregated flow count as the edge
+weight. The main findings are:
+\begin{enumerate}
+  \item With a two-flow threshold, the graph has 42 nodes and 261 edges; its
+        largest weakly connected component contains 22 nodes.
+  \item Weighted Louvain finds three communities with modularity \(Q=0.4001\).
+        Several internal IPs have high degree, while
+        \texttt{175.45.176.1} leads the exported PageRank ranking and has the
+        largest betweenness score in that table.
+  \item The undirected projection has no observed triangles, and the
+        log-log degree fit is poor. Therefore this sample does not provide
+        evidence for small-world or scale-free structure.
+\end{enumerate}
+
+Future work should compare multiple edge thresholds and include the other
+UNSW-NB15 partitions, distinguish traffic direction and protocol more
+explicitly, benchmark path and clustering statistics against suitable null
+models, and apply statistical model selection before describing a degree
+distribution as power law. Combining graph metrics with the provided attack
+labels could support a separate, carefully validated intrusion-analysis
+study; it is outside the present topology-only analysis.

@@ -1,0 +1,64 @@
+\section{Dataset and Preprocessing}
+
+\subsection{Input files and selected attributes}
+The analysis uses \texttt{data/raw/UNSW-NB15\_1.csv} and
+\texttt{data/raw/NUSW-NB15\_features.csv}. The traffic file has no header row; the
+feature file supplies the 49 field names. In this partition, the CSV contains
+700,000 records. The loader reads the feature dictionary using
+\texttt{ISO-8859-1}, normalizes its names, then passes the resulting list
+explicitly as \texttt{names=} while reading the header-less flow file in
+chunks. Chunked loading limits the amount of raw data held in memory at once.
+
+The CSV files used in this analysis were downloaded from
+\url{https://www.kaggle.com/datasets/harshwardhanbhangale/unsw-complete-dataset}.
+
+Only fields needed for the graph and edge summaries are retained:
+\texttt{srcip}, \texttt{dstip}, \texttt{proto}, \texttt{sbytes},
+\texttt{dbytes}, \texttt{spkts}, and \texttt{dpkts}. The two port fields are
+parsed as auxiliary flow columns but are not used to distinguish graph
+vertices or aggregate edges. The attack label and attack category are not
+used to construct or validate the graph.
+
+\begin{table}[H]
+\centering
+\caption{Selected UNSW-NB15 fields and their role in the analysis.}
+\label{tab:selected-fields}
+\begin{tabular}{lll}
+\toprule
+Field & Meaning & Use \\
+\midrule
+\texttt{srcip} & Source IP address & Directed edge origin \\
+\texttt{dstip} & Destination IP address & Directed edge target \\
+\texttt{proto} & Transport/transaction protocol & Most frequent protocol attribute \\
+\texttt{sbytes}, \texttt{dbytes} & Bytes in each flow direction & Summed edge attributes \\
+\texttt{spkts}, \texttt{dpkts} & Packets in each flow direction & Summed edge attributes \\
+\texttt{sport}, \texttt{dsport} & Source/destination port & Parsed, not used as node identity \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cleaning and aggregation}
+Each chunk is reduced to the selected columns. IP strings and protocol names
+are trimmed; protocol names are lowercased. Numeric traffic counters are
+converted to numbers, with invalid or missing byte and packet counters set to
+zero. Rows with missing/empty source or destination addresses and rows where
+\texttt{srcip == dstip} are removed. After these steps, 698,143 records remain
+for aggregation, meaning that 1,857 input records were excluded by the
+address/self-loop cleaning rules.
+
+Records are grouped by ordered pair \((\texttt{srcip},\texttt{dstip})\).
+For each pair the pipeline sums the flow count, source and destination bytes,
+and source and destination packets. It also stores the most frequent protocol
+among the pair's records. Aggregation is directed: a record from \(u\) to \(v\)
+contributes to \((u,v)\), and does not automatically create a separate
+\((v,u)\) edge.
+
+\subsection{Data limitations}
+This shard is a finite capture, not a census of all communications among the
+represented addresses. Traffic outside its time window and other UNSW-NB15
+partitions are not included. IP addresses may be shared, translated, spoofed,
+or context-dependent; thus an address is an operational node identifier, not
+necessarily a stable host identity. Replacing missing numeric values by zero
+also makes the implicit assumption that an unavailable counter contributes no
+measured volume. These factors constrain security and infrastructure
+interpretations \cite{moustafa2015unsw}.

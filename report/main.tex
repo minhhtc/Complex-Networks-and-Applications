@@ -1,0 +1,55 @@
+\documentclass[11pt,a4paper]{article}
+
+\input{packages}
+
+\newcommand{\reporttitle}{Complex Network Analysis of UNSW-NB15 Traffic}
+\newcommand{\reportauthor}{Tran Cong Minh}
+\newcommand{\reportcourse}{Complex Networks and Applications (ET4700)}
+\newcommand{\reportschool}{School of Electrical and Electronic Engineering}
+\newcommand{\reportemail}{minh.tc262564m@sis.hust.edu.vn}
+\newcommand{\reportprogram}{Master of Science in Electronics Engineering}
+\newcommand{\reportinstructor}{Assoc. Prof. Dr. Hoang Manh Thang}
+\title{\reporttitle}
+\author{\reportauthor}
+\date{December 2026}
+\hypersetup{
+  pdftitle={\reporttitle},
+  pdfauthor={\reportauthor}
+}
+
+\begin{document}
+\input{cover}
+
+\begin{abstract}
+This report models the first UNSW-NB15 CSV partition as a directed,
+flow-weighted graph whose vertices are IP addresses and whose edges are
+observed source-to-destination communications. After cleaning 700,000 flow
+records and aggregating by ordered IP pair, a minimum flow-count threshold of
+two yields a graph of 42 IPs and 261 directed edges. The analysis finds three
+communities with weighted modularity 0.400, while the largest weakly connected
+component contains 22 nodes and has an average path length of 2.580 and
+diameter 7. The undirected projection has zero clustering in this filtered
+sample, and a descriptive log-log power-law fit is poor ($R^2=0.0068$); these
+results do not support claims of small-world or scale-free structure. Node
+rankings identify traffic hubs and bridging candidates, but are interpreted
+strictly as properties of the observed flow graph rather than proof of
+malicious behavior or physical network roles.
+\end{abstract}
+
+\tableofcontents
+\clearpage
+\listoffigures
+\listoftables
+\clearpage
+
+\input{chapters/01_introduction}
+\input{chapters/02_dataset}
+\input{chapters/03_network_construction}
+\input{chapters/04_network_analysis}
+\input{chapters/05_challenges_conclusion}
+
+\nocite{thang_et4700_lecture_slides}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
